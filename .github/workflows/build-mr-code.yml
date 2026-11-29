@@ -36,12 +36,15 @@ jobs:
       - name: Stage Android release asset
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p release-assets
-          cp cli/mobile-android/app/build/outputs/apk/debug/app-debug.apk release-assets/MR-CODE-Android-debug.apk
+          apk="cli/mobile-android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$apk"
+          cp "$apk" release-assets/MR-CODE-Android.apk
       - uses: actions/upload-artifact@v4
         with:
           name: mr-code-android
-          path: release-assets/MR-CODE-Android-debug.apk
+          path: release-assets/MR-CODE-Android.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -51,13 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            asset: MR-CODE-Linux-x64.tar.gz
-          - os: windows-latest
-            asset: MR-CODE-Windows-x64.zip
-          - os: macos-latest
-            asset: MR-CODE-macOS-arm64.tar.gz
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -66,33 +63,50 @@ jobs:
       - name: Install workspace dependencies
         working-directory: cli
         run: bun install
-      - name: Build standalone Mr Code terminal CLI
+      - name: Build standalone MR CODE CLI with the bundled mobile/web UI
         working-directory: cli/packages/cli
-        run: bun run build --single --skip-web-ui
-      - name: Package Windows CLI
+        run: bun run script/build.ts --single
+      - name: Verify and package Windows CLI
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force release-assets | Out-Null
           $binary = "cli/packages/cli/dist/cli-windows-x64/bin/mr-code.exe"
-          if (!(Test-Path $binary)) { Get-ChildItem dist -Recurse; throw "Missing CLI executable: $binary" }
+          if (!(Test-Path $binary)) {
+            Get-ChildItem "cli/packages/cli/dist" -Recurse | Select-Object FullName
+            throw "Build did not produce $binary"
+          }
+          & $binary --help
+          if ($LASTEXITCODE -ne 0) { throw "MR CODE CLI smoke test failed: $LASTEXITCODE" }
+          New-Item -ItemType Directory -Force release-assets | Out-Null
           Copy-Item $binary "release-assets/mr-code.exe"
           Compress-Archive -Path "release-assets/mr-code.exe" -DestinationPath "release-assets/MR-CODE-Windows-x64.zip" -Force
-      - name: Package Linux and macOS CLI
+      - name: Verify and package Linux/macOS CLI
         if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p release-assets
           if [ "$RUNNER_OS" = "Linux" ]; then
-            binary="cli/packages/cli/dist/cli-linux-x64/bin/mr-code"
-            archive="release-assets/MR-CODE-Linux-x64.tar.gz"
+            target="linux-x64"
+            asset="MR-CODE-Linux-x64.tar.gz"
           else
-            binary="cli/packages/cli/dist/cli-darwin-arm64/bin/mr-code"
-            archive="release-assets/MR-CODE-macOS-arm64.tar.gz"
+            machine="$(uname -m)"
+            case "$machine" in
+              arm64|aarch64) arch="arm64" ;;
+              x86_64|amd64) arch="x64" ;;
+              *) echo "Unsupported macOS runner architecture: $machine"; exit 1 ;;
+            esac
+            target="darwin-$arch"
+            asset="MR-CODE-macOS-$arch.tar.gz"
           fi
-          if [ ! -s "$binary" ]; then echo "Missing CLI executable: $binary"; find dist -maxdepth 5 -type f; exit 1; fi
-          tar -czf "$archive" -C "$(dirname "$binary")" mr-code
+          binary="cli/packages/cli/dist/cli-$target/bin/mr-code"
+          if [ ! -s "$binary" ]; then
+            echo "Missing CLI executable: $binary"
+            find cli/packages/cli/dist -maxdepth 6 -type f -print || true
+            exit 1
+          fi
+          "$binary" --help
+          tar -czf "release-assets/$asset" -C "$(dirname "$binary")" mr-code
       - uses: actions/upload-artifact@v4
         with:
           name: mr-code-cli-${{ runner.os }}
@@ -112,11 +126,11 @@ jobs:
           pattern: mr-code-*
           path: release-assets
           merge-multiple: true
-      - name: Publish Mr Code CLI and Android
+      - name: Publish MR CODE CLI and Android
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.4.1-cli.${{ github.run_number }}
-          name: MR CODE v2.4.1 — Terminal CLI + Android ${{ github.run_number }}
+          tag_name: v2.4.1-app.${{ github.run_number }}
+          name: MR CODE v2.4.1 — Android + Terminal CLI ${{ github.run_number }}
           prerelease: false
           make_latest: true
           generate_release_notes: true
