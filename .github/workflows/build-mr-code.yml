@@ -1,0 +1,63 @@
+name: MR CODE builds
+
+on:
+  push:
+    branches: [app]
+    paths:
+      - "cli/**"
+      - ".github/workflows/build-mr-code.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-apk:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14"
+      - name: Build debug APK
+        working-directory: cli/mobile-android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mr-code-android-debug-apk
+          path: cli/mobile-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  desktop:
+    name: Desktop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - name: Install workspace
+        working-directory: cli
+        run: bun install --frozen-lockfile
+      - name: Build desktop app and local CLI
+        working-directory: cli
+        run: bun run mr-code:build:desktop
+      - name: Package installers
+        working-directory: cli
+        run: bun run mr-code:pack:desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mr-code-desktop-${{ runner.os }}
+          path: cli/dist/desktop/*
+          if-no-files-found: error
+          retention-days: 14
