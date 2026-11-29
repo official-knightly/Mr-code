@@ -8,7 +8,7 @@
   "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "bun run --cwd packages/cli src/index.ts",
-    "mr-code": "cd .. && bun cli/packages/cli/src/index.ts mini",
+    "mr-code": "cd .. && bun cli/packages/cli/src/index.ts",
     "mr-code:pull": "docker compose -f ../docker-compose.yml up --build -d mr-code-model",
     "mr-code:offline": "docker compose -f ../docker-compose.yml up -d --force-recreate mr-code-model",
     "mr-code:stop": "docker compose -f ../docker-compose.yml down",
@@ -19,7 +19,6 @@
     "mr-code:desktop": "bun --cwd packages/desktop dev",
     "dev:web": "bun --cwd packages/app dev",
     "mr-code:app": "bun --cwd packages/app dev",
-    "dev:site": "bun run --cwd services/site dev",
     "lint": "oxlint && ast-grep scan -c script/ast-grep/gui-plugins/sgconfig.yml && ast-grep scan --rule script/ast-grep/dialog-size.yml packages && bun script/sdk-docs.ts && bun script/check-greys.ts",
     "lint:changed": "bun script/lint-changed.ts",
     "lint:effect-patterns": "ast-grep scan -c script/ast-grep/sgconfig.yml packages/util/src packages/core/src packages/server/src packages/protocol/src packages/cli/src",
@@ -35,9 +34,8 @@
     "upgrade-opentui": "bun run script/upgrade-opentui.ts",
     "postinstall": "bun run --cwd packages/core fix-node-pty",
     "prepare": "husky",
-    "random": "echo 'Random script'",
-    "sso": "aws sso login --sso-session=opencode --no-browser",
-    "test": "echo 'do not run tests from root' && exit 1"
+    "test": "echo 'do not run tests from root' && exit 1",
+    "mr-code:terminal": "cd .. && bun cli/packages/cli/src/index.ts"
   },
   "workspaces": {
     "packages": [
