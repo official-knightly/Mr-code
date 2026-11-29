@@ -1,7 +1,7 @@
 <h1 align="center">Mr Code</h1>
 <p align="center"><strong>A local-first coding assistant with a terminal, desktop app, and self-hosted model runtime.</strong></p>
 
-Mr Code runs its model locally in Docker. The terminal and desktop app use the local OpenAI-compatible endpoint configured in [`opencode.json`](opencode.json). Built-in cloud model providers and model-catalog refresh are disabled; no hosted model API key is required.
+Mr Code runs its model locally in Docker. The terminal and desktop app use the local OpenAI-compatible endpoint configured in [`opencode.json`](opencode.json). Built-in cloud model providers and model-catalog refresh are disabled; no hosted inference API is used. A Hugging Face token may be needed only to download a gated checkpoint.
 
 ## Run the local model
 
@@ -48,11 +48,21 @@ Set-Location ..
 From the repository root, start the terminal client or desktop app:
 
 ```powershell
-bun cli/packages/cli/src/index.ts mini --directory .
+bun cli/packages/cli/src/index.ts mini
 bun --cwd cli/packages/desktop dev
 ```
 
 The terminal command starts in this repository so it reads the checked-in local provider configuration. In the desktop app, open this repository as the project. Client dependencies must be installed before running offline.
+
+From the `cli` directory, Bun shortcuts are also available:
+
+```powershell
+Set-Location cli
+bun run mr-code:pull
+bun run mr-code
+```
+
+After the model has been downloaded, set `$env:MR_CODE_OFFLINE="1"` and run `bun run mr-code:offline`. Use `bun run mr-code:stop` to stop the local model container.
 
 The model is loaded from the configured checkpoint at runtime; training data or scripts do not mean the model has already been trained.
 

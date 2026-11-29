@@ -102,7 +102,7 @@ docker compose up -d --force-recreate
 Set-Location cli
 bun install
 Set-Location ..
-bun cli/packages/cli/src/index.ts mini --directory .
+bun cli/packages/cli/src/index.ts mini
 ```
 
 本地模型服务仅监听 `127.0.0.1:8000`，终端和桌面客户端通过项目根目录的 `opencode.json` 连接。不要将 Hugging Face token 写入仓库或提交到 Git。
