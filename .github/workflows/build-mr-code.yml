@@ -129,8 +129,8 @@ jobs:
       - name: Publish MR CODE CLI and Android
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.4.1-app.${{ github.run_number }}
-          name: MR CODE v2.4.1 — Android + Terminal CLI ${{ github.run_number }}
+          tag_name: v2.4.2-app.${{ github.run_number }}
+          name: MR CODE v2.4.2 — Android + Terminal CLI ${{ github.run_number }}
           prerelease: false
           make_latest: true
           generate_release_notes: true
