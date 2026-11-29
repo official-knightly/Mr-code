@@ -1,11 +1,6 @@
-import { chmod, copyFile, mkdtemp, rm } from "node:fs/promises"
-import { tmpdir } from "node:os"
+import { chmod, copyFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
-import { Option, Schema } from "effect"
 
-const CLI_VERSION = "dev"
-
-const Manifest = Schema.fromJsonString(Schema.Struct({ version: Schema.NonEmptyString }))
 
 export type Channel = "dev" | "beta" | "prod"
 
@@ -83,9 +78,6 @@ export function nodePtyPackage(target?: string) {
   return `@lydell/node-pty-${cli.os}-${cli.cpu}`
 }
 
-export async function downloadCliToResources(): Promise<never> {
-  throw new Error("MR CODE is local-only. Build the CLI from this repository; remote CLI downloads are disabled.")
-}
 
 export async function copyBuiltCliToResources(root: string, dest = windowsify("resources/opencode-cli")) {
   const cli = getCurrentCli()
