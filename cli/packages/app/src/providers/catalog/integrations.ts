@@ -1,31 +1,9 @@
-import { useServerSDK } from "@/runtime/server/client"
-import { useData } from "@/runtime/server/current"
-import { createEffect, type Accessor } from "solid-js"
+import type { Accessor } from "solid-js"
 
-export function useIntegrations(directory: Accessor<string | undefined>) {
-  const serverSDK = useServerSDK()
-  const data = useData()
-
-  createEffect(() => {
-    if (serverSDK.connection.status() !== "connected") return
-    const value = directory()
-    void (async () => {
-      const ref = value ? { directory: value } : undefined
-
-      if (!ref) await data.location.syncInfo()
-      await data.location.integration.sync(ref ?? data.location.default())
-    })().catch(() => undefined)
-  })
-
-  const location = () => {
-    const value = directory()
-
-    return value ? { directory: value } : undefined
-  }
-
+// MR CODE does not discover, authenticate, or synchronize hosted model integrations.
+export function useIntegrations(_directory: Accessor<string | undefined>) {
   return {
-    ready: () => data.location.integration.list(location()) !== undefined,
-    // Cloud integrations are hidden in the MR CODE local-only build.
+    ready: () => true,
     list: () => [],
   }
 }
