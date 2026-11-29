@@ -103,6 +103,32 @@ bun --cwd cli/packages/desktop dev
 
 The terminal command starts in this repository so it reads the checked-in local provider configuration. In the desktop app, open this repository as the project. Client dependencies must be installed before running offline.
 
+## Build desktop installers
+
+From the `cli` directory, build the local CLI and desktop app, then package the installer for the current operating system:
+
+```powershell
+bun run mr-code:build:desktop
+bun run mr-code:pack:desktop
+```
+
+Artifacts are written to `cli/dist/desktop`. Windows produces an NSIS `.exe`, macOS produces `.dmg` and `.zip`, and Linux produces AppImage, `.deb`, and `.rpm` packages. These builds are unsigned.
+
+## Android app
+
+The Android APK is a local-network client for the responsive MR CODE app. It connects to the desktop's local MR CODE server; the Aegis model continues running on the desktop and is not bundled into the APK.
+
+From the `cli` directory, start the model and expose the MR CODE server only to your private Wi-Fi network:
+
+```powershell
+bun run mr-code:pull
+bun run mr-code:mobile-server
+```
+
+Find your desktop's private IPv4 address, connect your phone to the same Wi-Fi, install the Android APK, and enter `http://DESKTOP-LAN-IP:4096`. Do not forward this port to the public internet.
+
+The APK and desktop installers are built by the `MR CODE builds` GitHub Actions workflow on the `app` branch. The Android artifact is a debug APK; a signed Play Store release requires a private signing key.
+
 From the `cli` directory, Bun shortcuts are also available:
 
 ```powershell
