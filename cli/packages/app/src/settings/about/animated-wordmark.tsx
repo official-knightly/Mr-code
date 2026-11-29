@@ -2,9 +2,9 @@ import { createEffect, For, on, onCleanup } from "solid-js"
 import { createStore } from "solid-js/store"
 import { prefersReducedMotion } from "@opencode/ui/motion"
 
-const target = ["o", "p", "e", "n", "c", "o", "d", "e"] as const
+const target = ["m", "r", "c", "o", "d", "e"] as const
 
-const choices = ["o", "p", "e", "n", "c", "d"] as const
+const choices = ["m", "r", "c", "o", "d", "e"] as const
 
 export function AnimatedWordmark(props: { active: boolean }) {
   const [state, setState] = createStore({ letters: [...target] })
@@ -50,6 +50,12 @@ export function AnimatedWordmark(props: { active: boolean }) {
   return (
     <svg class="settings-about-wordmark" viewBox="0 0 234 42" aria-hidden="true">
       <defs>
+        <symbol id="settings-about-letter-m" viewBox="0 0 24 42">
+          <path d="M0 36V6H6V10C7 7 9 6 12 6C15 6 17 7 18 10V6H24V36H18V18C18 14 12 14 12 18V36H6V18C6 14 0 14 0 18V36Z" />
+        </symbol>
+        <symbol id="settings-about-letter-r" viewBox="0 0 24 42">
+          <path d="M0 36V6H6V11C8 7 11 6 18 6V12C9 12 6 15 6 21V36Z" />
+        </symbol>
         <symbol id="settings-about-letter-o" viewBox="0 0 24 42">
           <path class="settings-about-letter-shadow" d="M18 30H6V18H18V30Z" />
           <path d="M18 12H6V30H18V12ZM24 36H0V6H24V36Z" />
@@ -77,7 +83,7 @@ export function AnimatedWordmark(props: { active: boolean }) {
       </defs>
       <For each={state.letters}>
         {(letter, index) => (
-          <use href={`#settings-about-letter-${letter}`} x={index() * 30} width="24" height="42" />
+          <use href={`#settings-about-letter-${letter}`} x={index() * 30 + (index() >= 2 ? 12 : 0)} width="24" height="42" />
         )}
       </For>
     </svg>
