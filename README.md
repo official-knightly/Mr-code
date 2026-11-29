@@ -168,3 +168,23 @@ The training workflow requires a compatible local checkpoint and suitable comput
 ## License
 
 Original model-project contributions are covered by the Apache License 2.0 notice in [LICENSE.AEGIS](LICENSE.AEGIS). This repository also contains third-party components; their applicable copyright, attribution, and license terms remain in force. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+
+## Cloudflare API gateway (own Mr Code model)
+
+The Cloudflare Worker in `cloudflare-api/` exposes an authenticated public API while forwarding inference requests to **your own** Mr Code Python model server. It does not host, replace, or modify model weights.
+
+### Configure Cloudflare
+
+1. Create a Cloudflare API token with permission to deploy Workers, and add these GitHub Actions repository secrets:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
+2. In the Cloudflare dashboard, open Workers & Pages → `mr-code-api` → Settings → Variables and Secrets. Add these as **secrets**:
+   - `MR_CODE_API_KEY`: a long random client key.
+   - `MR_CODE_BACKEND_URL`: the HTTPS origin of your own reachable inference server, for example `https://your-inference-host.example` (no `/v1` suffix).
+   - `MR_CODE_BACKEND_AUTH` (optional): only if the Python backend was started with BasicAuth; value must be `Basic <base64(username:password)>`.
+3. Push changes under `cloudflare-api/` to `main`, or manually run the Deploy Mr Code API workflow.
+
+The Worker API endpoints are `GET /healthz`, `GET /v1/models`, and `POST /v1/chat/completions`. Send `Authorization: Bearer YOUR_API_KEY` (or `X-API-Key`) from the client. Streaming response bodies are passed through.
+
+**Important:** the inference server must be running on a public HTTPS endpoint reachable by Cloudflare. Do not expose an unauthenticated model server to the internet. Keep its backend credentials and the client API key in Cloudflare Secrets, never in Git.
