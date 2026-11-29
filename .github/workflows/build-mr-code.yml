@@ -48,7 +48,7 @@ jobs:
           bun-version: "1.4.4"
       - name: Install workspace
         working-directory: cli
-        run: bun install --frozen-lockfile
+        run: bun install
       - name: Build desktop app and local CLI
         working-directory: cli
         run: bun run mr-code:build:desktop
