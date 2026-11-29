@@ -39,7 +39,7 @@ The default `mr-code` command launches the interactive terminal UI. Prompts are 
 3. Connect the phone and desktop to the same Wi-Fi network.
 4. Install MR CODE Android and enter `http://DESKTOP-LAN-IP:4096`.
 
-The app saves the server address, restores WebView navigation state, supports file uploads and downloads, and requests camera/microphone permissions only when the interface asks for them. Navigation is restricted to the configured server origin.
+This branch's Android release version is **2.4.2**. The app saves the server address, restores WebView navigation state, supports file uploads and downloads, and requests camera/microphone permissions only when the interface asks for them. Navigation is restricted to the configured server origin.
 
 ## Connect the existing Aegis brain
 
