@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p release-assets
-          cp app/build/outputs/apk/debug/app-debug.apk release-assets/MR-CODE-Android-debug.apk
+          cp cli/mobile-android/app/build/outputs/apk/debug/app-debug.apk release-assets/MR-CODE-Android-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: mr-code-android
@@ -74,7 +74,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force release-assets | Out-Null
-          $binary = "dist/cli-windows-x64/bin/mr-code.exe"
+          $binary = "cli/packages/cli/dist/cli-windows-x64/bin/mr-code.exe"
           if (!(Test-Path $binary)) { Get-ChildItem dist -Recurse; throw "Missing CLI executable: $binary" }
           Copy-Item $binary "release-assets/mr-code.exe"
           Compress-Archive -Path "release-assets/mr-code.exe" -DestinationPath "release-assets/MR-CODE-Windows-x64.zip" -Force
@@ -85,10 +85,10 @@ jobs:
           set -euo pipefail
           mkdir -p release-assets
           if [ "$RUNNER_OS" = "Linux" ]; then
-            binary="dist/cli-linux-x64/bin/mr-code"
+            binary="cli/packages/cli/dist/cli-linux-x64/bin/mr-code"
             archive="release-assets/MR-CODE-Linux-x64.tar.gz"
           else
-            binary="dist/cli-darwin-arm64/bin/mr-code"
+            binary="cli/packages/cli/dist/cli-darwin-arm64/bin/mr-code"
             archive="release-assets/MR-CODE-macOS-arm64.tar.gz"
           fi
           if [ ! -s "$binary" ]; then echo "Missing CLI executable: $binary"; find dist -maxdepth 5 -type f; exit 1; fi
