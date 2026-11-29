@@ -1,15 +1,15 @@
 export function OpenCodeLogo(props: { class?: string }) {
   return (
-    <svg
-      data-component="mr-code-logo"
-      aria-hidden="true"
-      class={props.class}
-      viewBox="0 0 16 16"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="currentColor" opacity="0.12" />
-      <path d="M3 12V4h2.1l2.9 4.2L10.9 4H13v8h-2V7.1L8 11.4 5 7.1V12H3Z" fill="currentColor" />
+    <svg data-component="mr-code-logo" aria-hidden="true" class={props.class} viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mr-code-logo-a" x1="105" y1="65" x2="410" y2="440" gradientUnits="userSpaceOnUse"><stop stop-color="#28BCEB"/><stop offset=".48" stop-color="#287CEB"/><stop offset="1" stop-color="#672ACB"/></linearGradient>
+        <linearGradient id="mr-code-logo-b" x1="200" y1="80" x2="350" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#32B8ED"/><stop offset=".52" stop-color="#4D5CEB"/><stop offset="1" stop-color="#6725C8"/></linearGradient>
+      </defs>
+      <path fill="url(#mr-code-logo-a)" d="M205 112 128 190V321L205 399V337L171 303V208L205 174Z"/>
+      <path fill="url(#mr-code-logo-a)" d="M307 112H384V399H326V170H307Z"/>
+      <path fill="url(#mr-code-logo-b)" d="M224 177 256 209 291 174 326 209 256 279 189 212Z"/>
+      <path fill="url(#mr-code-logo-b)" d="M224 284 256 316 326 246V315L256 385 224 353Z"/>
+      <path fill="url(#mr-code-logo-a)" d="M256 25 228 116H262L244 191 309 99H273V25Z"/>
     </svg>
   )
 }
