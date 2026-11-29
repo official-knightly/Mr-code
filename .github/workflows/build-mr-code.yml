@@ -63,7 +63,7 @@ jobs:
         run: bun install
       - name: Build standalone terminal CLI (no desktop GUI)
         working-directory: cli
-        run: bun run --cwd packages/cli build --single --skip-web-ui
+        run: bun --cwd packages/cli run build --single --skip-web-ui
       - name: Package CLI for Windows
         if: runner.os == 'Windows'
         shell: pwsh
