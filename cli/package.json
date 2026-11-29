@@ -38,7 +38,8 @@
     "mr-code:terminal": "cd .. && bun cli/packages/cli/src/index.ts",
     "mr-code:build:app": "bun --cwd packages/app build",
     "mr-code:build:desktop": "bun --cwd packages/desktop build",
-    "mr-code:pack:desktop": "bun --cwd packages/desktop pack"
+    "mr-code:pack:desktop": "bun --cwd packages/desktop pack",
+    "mr-code:mobile-server": "cd .. && bun cli/packages/cli/src/index.ts serve --hostname 0.0.0.0 --port 4096"
   },
   "workspaces": {
     "packages": [
