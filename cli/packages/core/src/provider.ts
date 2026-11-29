@@ -341,6 +341,18 @@ export interface Interface extends State.Transformable<Editor> {
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/Provider") {}
 
+function isAegisProvider(provider: Info | undefined): provider is Info {
+  if (!provider || provider.id !== ID.make("mr-code")) return false
+  const baseURL = provider.settings?.baseURL
+  if (typeof baseURL !== "string") return false
+  try {
+    const url = new URL(baseURL)
+    return url.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname)
+  } catch {
+    return false
+  }
+}
+
 // Every location references the same index for a shared immutable definition array.
 const definitions = new WeakMap<readonly Model.Info[], Map<ID, ReadonlyMap<Model.ID, Model.Info>>>()
 function index(providerID: ID, models: readonly Model.Info[]) {
@@ -471,8 +483,8 @@ const layer = Layer.effect(
         if (revision !== integrations.revision() || records !== state.get()) continue
         const byID = new Map(connections.map((integration) => [integration.id, integration]))
         const available = Array.from(records.values()).filter((record) => {
-          // MR CODE is local-only: expose only the Aegis provider to model discovery and execution.
-          if (record.provider.id !== ID.make("mr-code")) return false
+          // MR CODE is local-only: expose only a loopback-hosted Aegis provider to discovery and execution.
+          if (!isAegisProvider(record.provider)) return false
           if (record.provider.activation === "disabled") return false
           const integration = byID.get(record.provider.integrationID ?? Integration.ID.make(record.provider.id))
           // Never combine the previous account's discovered endpoints/models with a new connection.
@@ -519,12 +531,15 @@ const layer = Layer.effect(
       transform: state.transform,
       reload: state.reload,
       get: Effect.fn("Provider.get")((id) =>
-        Effect.sync(() => (id === ID.make("mr-code") ? freeze(state.get().get(id)?.provider, true) : undefined)),
+        Effect.sync(() => {
+          const provider = state.get().get(id)?.provider
+          return isAegisProvider(provider) ? freeze(provider, true) : undefined
+        }),
       ),
       all: Effect.fn("Provider.all")(() =>
         Effect.sync(() =>
           Array.from(state.get().values())
-            .filter((record) => record.provider.id === ID.make("mr-code"))
+            .filter((record) => isAegisProvider(record.provider))
             .map((record) => freeze(record.provider, true)),
         ),
       ),
