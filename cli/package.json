@@ -13,12 +13,6 @@
     "mr-code:offline": "docker compose -f ../docker-compose.yml up -d --force-recreate mr-code-model",
     "mr-code:stop": "docker compose -f ../docker-compose.yml down",
     "dev:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(mr-code service get password)\" exec bun run dev \"$@\" --server \"$(mr-code service status)\"' --",
-    "dev:vite": "bun run --cwd packages/cli --conditions=browser dev/vite.ts",
-    "dev:vite:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(mr-code service get password)\" exec bun run dev:vite \"$@\" --server \"$(mr-code service status)\"' --",
-    "dev:desktop": "bun --cwd packages/desktop dev",
-    "mr-code:desktop": "bun --cwd packages/desktop dev",
-    "dev:web": "bun --cwd packages/app dev",
-    "mr-code:app": "bun --cwd packages/app dev",
     "lint": "oxlint && ast-grep scan -c script/ast-grep/gui-plugins/sgconfig.yml && ast-grep scan --rule script/ast-grep/dialog-size.yml packages && bun script/sdk-docs.ts && bun script/check-greys.ts",
     "lint:changed": "bun script/lint-changed.ts",
     "lint:effect-patterns": "ast-grep scan -c script/ast-grep/sgconfig.yml packages/util/src packages/core/src packages/server/src packages/protocol/src packages/cli/src",
@@ -36,10 +30,8 @@
     "prepare": "husky",
     "test": "echo 'do not run tests from root' && exit 1",
     "mr-code:terminal": "cd .. && bun cli/packages/cli/src/index.ts",
-    "mr-code:build:app": "bun --cwd packages/app build",
-    "mr-code:build:desktop": "bun --cwd packages/desktop build",
-    "mr-code:pack:desktop": "bun --cwd packages/desktop pack",
-    "mr-code:mobile-server": "cd .. && bun cli/packages/cli/src/index.ts serve --hostname 0.0.0.0 --port 4096"
+    "mr-code:mobile-server": "cd .. && bun cli/packages/cli/src/index.ts serve --hostname 0.0.0.0 --port 4096",
+    "mr-code:build:cli": "bun --cwd packages/cli run build --single --skip-web-ui"
   },
   "workspaces": {
     "packages": [
