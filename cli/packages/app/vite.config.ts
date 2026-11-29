@@ -50,7 +50,9 @@ export default defineConfig({
     basePath,
     desktopPlugin,
     icons(channel),
-    serviceWorker(fileURLToPath(new URL("./dist", import.meta.url))),
+    // The CLI embeds the production UI and serves it itself; a service worker is unnecessary there.
+    // Keep PWA enabled for normal browser builds.
+    ...(process.env.MR_CODE_DISABLE_PWA === "1" ? [] : [serviceWorker(fileURLToPath(new URL("./dist", import.meta.url)))]),
     sentry,
   ] as any,
   server: {
