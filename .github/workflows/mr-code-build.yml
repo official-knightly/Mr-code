@@ -1,0 +1,52 @@
+name: MR CODE desktop builds
+
+on:
+  push:
+    branches: [app]
+    paths:
+      - 'cli/**'
+      - '.github/workflows/mr-code-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: Build desktop app (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: mr-code-windows
+          - os: macos-latest
+            artifact: mr-code-macos
+          - os: ubuntu-latest
+            artifact: mr-code-linux
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - name: Checkout app branch
+        uses: actions/checkout@v4
+        with:
+          ref: app
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build MR CODE desktop
+        run: bun run mr-code:build:desktop
+      - name: Package installer
+        run: bun run mr-code:pack:desktop
+      - name: Upload desktop installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/desktop/*
+          if-no-files-found: error
+          retention-days: 14
