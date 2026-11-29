@@ -35,7 +35,10 @@
     "postinstall": "bun run --cwd packages/core fix-node-pty",
     "prepare": "husky",
     "test": "echo 'do not run tests from root' && exit 1",
-    "mr-code:terminal": "cd .. && bun cli/packages/cli/src/index.ts"
+    "mr-code:terminal": "cd .. && bun cli/packages/cli/src/index.ts",
+    "mr-code:build:app": "bun --cwd packages/app build",
+    "mr-code:build:desktop": "bun --cwd packages/desktop build",
+    "mr-code:pack:desktop": "bun --cwd packages/desktop pack"
   },
   "workspaces": {
     "packages": [
