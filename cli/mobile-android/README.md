@@ -1,24 +1,49 @@
 # MR CODE for Android
 
-The Android app is a native Android WebView client for the **same responsive MR CODE interface** used by the CLI server. The responsive frontend lives in `packages/app`; the standalone CLI embeds its production build so the Android app receives the complete mobile interface from the MR CODE server.
+The Android app is the mobile client for the **real MR CODE CLI server**. It opens the same responsive MR CODE workspace used by the desktop CLI; it is not a mock chat screen and it does not ship a second copy of the AI brain.
 
-## Connect
+## Run MR CODE on your desktop
 
-1. On the desktop, start your existing Aegis brain/API, then start MR CODE's server from the repository's `cli` directory:
+From the repository's `cli` directory:
 
-   ```sh
-   bun run mr-code:mobile-server
-   ```
+```sh
+bun install
+bun run mr-code:mobile-server
+```
 
+The server listens on port `4096`. Keep it running while using the Android app.
+
+For the interactive terminal experience, run the installed CLI from your project directory:
+
+```sh
+mr-code
+```
+
+Useful real CLI commands:
+
+```sh
+mr-code --help
+mr-code .
+mr-code --continue
+mr-code run "Explain this project"
+mr-code models
+mr-code session list
+```
+
+The default `mr-code` command launches the interactive terminal UI. Prompts are sent to the configured model; agent tools run through the CLI server and return their actual results. It is not a scripted demo.
+
+## Connect Android
+
+1. Start the desktop MR CODE server using the command above.
 2. Find the desktop's private LAN IPv4 address (for example, `192.168.1.20`).
-3. Connect the phone and desktop to the same Wi-Fi.
+3. Connect the phone and desktop to the same Wi-Fi network.
 4. Install MR CODE Android and enter `http://DESKTOP-LAN-IP:4096`.
 
-The Android app keeps the server address, restores WebView navigation state, supports file uploads, downloads, audio/video capture permissions when requested by the interface, and blocks navigation away from the configured server origin.
+The app saves the server address, restores WebView navigation state, supports file uploads and downloads, and requests camera/microphone permissions only when the interface asks for them. Navigation is restricted to the configured server origin.
 
-## Aegis provider
+## Connect the existing Aegis brain
 
-The MR CODE server must have the Aegis OpenAI-compatible provider configured. Add the following provider entry to your existing MR CODE user config (merge it; do not replace your other settings), then select `aegis/Aegis-7B-Chat` in the model picker:
+Configure the Aegis provider in your existing MR CODE user config (merge this into the config; do not replace other settings), then select `aegis/Aegis-7B-Chat` in the model picker:
 
 ```json
 {
@@ -45,7 +70,7 @@ The MR CODE server must have the Aegis OpenAI-compatible provider configured. Ad
 }
 ```
 
-If your Aegis API uses authentication, replace the example `apiKey` with its actual key. The Aegis process must be reachable from the machine running the MR CODE server. The Android app talks to the MR CODE server; the server talks to the Aegis API. The model brain is not copied into the APK.
+If Aegis requires authentication, use its actual key. The Aegis API must be reachable from the machine running the MR CODE server. Android connects to MR CODE; MR CODE connects to Aegis. **The AI brain is not copied into the APK**, and the APK does not run the model by itself.
 
 ## Build
 
@@ -55,4 +80,6 @@ From this directory:
 gradle --no-daemon assembleDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions builds and publishes the Android APK and standalone terminal CLI from the `app` branch.
+APK output: `app/build/outputs/apk/debug/app-debug.apk`.
+
+GitHub Actions builds the Android APK and standalone Windows, Linux, and macOS CLI from the `app` branch.
