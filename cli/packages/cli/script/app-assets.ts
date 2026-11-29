@@ -13,6 +13,8 @@ export async function buildAppArchive(channel: string, version: string, options?
     OPENCODE_CHANNEL: channel,
     VITE_OPENCODE_SERVER_MODE: "origin",
     VITE_OPENCODE_VERSION: version,
+    // The CLI serves the embedded UI directly, so Workbox precaching is not used.
+    MR_CODE_DISABLE_PWA: "1",
   })
   return AppArchive.encode(
     await Promise.all(
