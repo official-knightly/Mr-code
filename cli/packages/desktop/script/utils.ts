@@ -83,19 +83,8 @@ export function nodePtyPackage(target?: string) {
   return `@lydell/node-pty-${cli.os}-${cli.cpu}`
 }
 
-export async function downloadCliToResources(version = CLI_VERSION, dest = windowsify("resources/opencode-cli")) {
-  const { $ } = await import("bun")
-  const cli = getCurrentCli()
-  const directory = await mkdtemp(join(tmpdir(), "opencode-cli-"))
-
-  try {
-    await $`bun install --no-save --cwd ${directory} ${`${cli.package}@${version}`} ${`--os=${cli.os}`} ${`--cpu=${cli.cpu}`}`
-    await copyCliToResources(join(directory, "node_modules", cli.package), dest)
-  } finally {
-    await rm(directory, { recursive: true, force: true })
-  }
-
-  console.log(`Copied ${cli.package}@${version} to ${dest}`)
+export async function downloadCliToResources(): Promise<never> {
+  throw new Error("MR CODE is local-only. Build the CLI from this repository; remote CLI downloads are disabled.")
 }
 
 export async function copyBuiltCliToResources(root: string, dest = windowsify("resources/opencode-cli")) {
@@ -109,7 +98,7 @@ export async function copyBuiltCliToResources(root: string, dest = windowsify("r
 // 200 MB binary on first launch.
 async function copyCliToResources(pkg: string, dest: string) {
   const cli = getCurrentCli()
-  await copyFile(join(pkg, "bin", cli.os === "win32" ? "opencode.exe" : "opencode"), dest)
+  await copyFile(join(pkg, "bin", cli.os === "win32" ? "mr-code.exe" : "mr-code"), dest)
   await prepareCli(dest)
 
   const manifest = Option.getOrUndefined(
