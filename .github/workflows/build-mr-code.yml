@@ -1,4 +1,4 @@
-name: MR CODE builds
+name: MR CODE CLI and Android builds
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14"
-      - name: Build debug APK
+      - name: Build Android APK
         working-directory: cli/mobile-android
         run: gradle --no-daemon assembleDebug
       - name: Stage Android release asset
@@ -43,38 +43,68 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  desktop:
-    name: Desktop (${{ matrix.os }})
+  desktop-cli:
+    name: Desktop CLI (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+          - os: windows-latest
+          - os: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
-      - name: Install workspace
+      - name: Install workspace dependencies
         working-directory: cli
         run: bun install
-      - name: Build desktop app and local CLI
+      - name: Build standalone terminal CLI (no desktop GUI)
         working-directory: cli
-        run: bun run mr-code:build:desktop
-      - name: Package installers
-        working-directory: cli
-        run: bun run mr-code:pack:desktop
+        run: bun run --cwd packages/cli build --single --skip-web-ui
+      - name: Package CLI for Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release-assets | Out-Null
+          $binary = "cli/packages/cli/dist/cli-windows-x64/bin/mr-code.exe"
+          if (!(Test-Path $binary)) { throw "Missing CLI binary: $binary" }
+          Copy-Item $binary "release-assets/mr-code.exe"
+          Compress-Archive -Path "release-assets/mr-code.exe" -DestinationPath "release-assets/MR-CODE-Windows-x64.zip" -Force
+      - name: Package CLI for Linux and macOS
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            binary="cli/packages/cli/dist/cli-linux-x64/bin/mr-code"
+            archive="release-assets/MR-CODE-Linux-x64.tar.gz"
+          else
+            machine="$(uname -m)"
+            case "$machine" in
+              arm64|aarch64) target="arm64" ;;
+              x86_64|amd64) target="x64" ;;
+              *) echo "Unsupported macOS architecture: $machine"; exit 1 ;;
+            esac
+            binary="cli/packages/cli/dist/cli-darwin-$target/bin/mr-code"
+            archive="release-assets/MR-CODE-macOS-$target.tar.gz"
+          fi
+          if [ ! -s "$binary" ]; then echo "Missing CLI binary: $binary"; find cli/packages/cli/dist -maxdepth 5 -type f; exit 1; fi
+          tar -czf "$archive" -C "$(dirname "$binary")" mr-code
       - uses: actions/upload-artifact@v4
         with:
-          name: mr-code-desktop-${{ runner.os }}
-          path: cli/dist/desktop/*
+          name: mr-code-cli-${{ runner.os }}
+          path: release-assets/*
           if-no-files-found: error
           retention-days: 14
 
   release:
     name: Publish GitHub Release
     runs-on: ubuntu-latest
-    needs: [android-apk, desktop]
+    needs: [android-apk, desktop-cli]
     if: ${{ success() && github.ref == 'refs/heads/app' }}
     steps:
       - name: Download all build assets
@@ -83,11 +113,11 @@ jobs:
           pattern: mr-code-*
           path: release-assets
           merge-multiple: true
-      - name: Publish installers and APK
+      - name: Publish CLI and Android APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.4.1-app.${{ github.run_number }}
-          name: MR CODE v2.4.1 — App build ${{ github.run_number }}
+          tag_name: v2.4.1-cli.${{ github.run_number }}
+          name: MR CODE v2.4.1 — CLI + Android ${{ github.run_number }}
           prerelease: true
           make_latest: false
           generate_release_notes: true
