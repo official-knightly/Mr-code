@@ -6,7 +6,8 @@
   "license": "MIT",
   "homepage": "https://github.com/official-knightly/Mr-code",
   "author": {
-    "name": "Mr Code Contributors"
+    "name": "Mr Code Contributors",
+    "email": "237449362+official-knightly@users.noreply.github.com"
   },
   "scripts": {
     "typecheck": "bun check --no-script -b",
