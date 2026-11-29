@@ -40,8 +40,9 @@ if (!prepackaged && os === "mac") {
 
 if (!prepackaged && os === "win") {
   await $`bunx electron-builder ${flags}`
-  const files = (await readdir("dist")).filter((file) => file.startsWith("mr-code-desktop-win-") && file.endsWith(".exe"))
-  if (!files.length) throw new Error("No Windows NSIS installer was produced")
+  const files = (await readdir("dist")).filter((file) => file.startsWith("mr-code-desktop-win-") && /\.(exe|zip)$/.test(file))
+  if (!files.some((file) => file.endsWith(".exe"))) throw new Error("No Windows NSIS installer was produced")
+  if (!files.some((file) => file.endsWith(".zip"))) throw new Error("No Windows portable ZIP was produced")
   await Promise.all(files.map((file) => cp(path.join("dist", file), path.join(out, file))))
 }
 
