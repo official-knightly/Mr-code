@@ -291,6 +291,8 @@ const layer = Layer.effect(
               update(model)
               model.id = modelID
               model.providerID = providerID
+              // Model-level overrides cannot switch MR CODE to another provider package.
+              if (model.package && model.package !== "@ai-sdk/openai-compatible") delete model.package
               AISDKNative.rewrite(model, {
                 builtins: builtinPackages,
                 specifier: model.package ?? record.provider.package,
