@@ -1,4 +1,4 @@
-# OpenCode Desktop
+# MR CODE Desktop
 
 The OpenCode Desktop app, built with Electron.
 
