@@ -57,20 +57,8 @@ const PermissionParams = {
   ),
 }
 
-const LoginParams = {
-  target: Argument.String("target").pipe(
-    Argument.withDescription("Integration ID, name, or well-known provider URL"),
-    Argument.optional,
-  ),
-  method: Flag.String("method").pipe(Flag.withDescription("Authentication method ID"), Flag.optional),
-  answer: Flag.String("answer").pipe(
-    Flag.withDescription("Provider form answer (key=value; repeat for multiple fields)"),
-    Flag.atMost(100),
-  ),
-}
-
 const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "mr-code", {
-  description: "Mr Code command line interface",
+  description: "MR CODE — local AI coding assistant",
   params: {
     ...ServerParams,
     ...PermissionParams,
@@ -92,7 +80,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
   },
   commands: [
     Spec.make("upgrade", {
-      description: "Upgrade Mr Code to the latest or a specific version",
+      description: "Update MR CODE to the latest or a selected version",
       aliases: ["update"],
       params: {
         target: Argument.String("target").pipe(
@@ -184,75 +172,6 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           },
         }),
       ],
-    }),
-    Spec.make("auth", {
-      description: "manage integrations and credentials",
-      globalFlags: ServerFlags,
-      commands: [
-        Spec.make("list", {
-          description: "list integrations and credentials",
-          params: {
-            format: Flag.Literals("format", ["default", "json"]).pipe(
-              Flag.withDescription("Output format"),
-              Flag.withDefault("default"),
-            ),
-          },
-        }),
-        Spec.make("login", {
-          description: "connect an integration",
-          params: LoginParams,
-        }),
-        Spec.make("logout", {
-          description: "log out of a saved account",
-          params: {
-            target: Argument.String("target").pipe(
-              Argument.withDescription("Integration ID or name"),
-              Argument.optional,
-            ),
-            credential: Argument.String("credential").pipe(
-              Argument.withDescription("Credential ID or label (opens an account picker when omitted)"),
-              Argument.optional,
-            ),
-          },
-        }),
-        Spec.make("export", {
-          description: "print stored credentials, including secrets, as JSON",
-          params: {
-            target: Argument.String("target").pipe(
-              Argument.withDescription("Integration ID or name (exports every integration when omitted)"),
-              Argument.optional,
-            ),
-          },
-        }),
-        Spec.make("import", {
-          description: "import credentials exported by auth export",
-          params: {
-            file: Argument.String("file").pipe(
-              Argument.withDescription("JSON file to import (reads stdin when omitted)"),
-              Argument.optional,
-            ),
-          },
-        }),
-        Spec.make("switch", {
-          description: "switch the active account for an integration",
-          params: {
-            target: Argument.String("target").pipe(
-              Argument.withDescription("Integration ID or name"),
-              Argument.optional,
-            ),
-            credential: Argument.String("credential").pipe(
-              Argument.withDescription("Credential ID or label (opens an account picker when omitted)"),
-              Argument.optional,
-            ),
-          },
-        }),
-      ],
-    }),
-    Spec.make("login", {
-      description: "Connect an integration (alias for auth login)",
-      hidden: true,
-      globalFlags: ServerFlags,
-      params: LoginParams,
     }),
     Spec.make("mcp", {
       description: "Manage MCP (Model Context Protocol) servers",
@@ -346,7 +265,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       ],
     }),
     Spec.make("models", {
-      description: "List all available models",
+      description: "List models available from the local Aegis runtime",
       globalFlags: ServerFlags,
     }),
     Spec.make("stats", {
@@ -378,42 +297,6 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           Flag.withDefault(5),
         ),
         json: Flag.Boolean("json").pipe(Flag.withDescription("Output statistics as JSON"), Flag.withDefault(false)),
-      },
-    }),
-    Spec.make("mini", {
-      description: "Start the minimal interactive interface",
-      globalFlags: ServerFlags,
-      params: {
-        continue: Flag.Boolean("continue").pipe(
-          Flag.withAlias("c"),
-          Flag.withDescription("Continue the last session"),
-          Flag.withDefault(false),
-        ),
-        session: Flag.String("session").pipe(
-          Flag.withAlias("s"),
-          Flag.withDescription("Session ID to continue, or to create if it does not exist"),
-          Flag.optional,
-        ),
-        fork: Flag.Boolean("fork").pipe(
-          Flag.withDescription("Fork the session when continuing"),
-          Flag.withDefault(false),
-        ),
-        replay: Flag.Boolean("replay").pipe(
-          Flag.withDescription("Restore session history on resume and resize (disable with --no-replay)"),
-          Flag.optional,
-        ),
-        replayLimit: Flag.Int("replay-limit").pipe(
-          Flag.withDescription("Limit replay to the newest N messages (default: 200)"),
-          Flag.optional,
-        ),
-        model: Flag.String("model").pipe(
-          Flag.withAlias("m"),
-          Flag.withDescription("Model to use in the format provider/model"),
-          Flag.optional,
-        ),
-        agent: Flag.String("agent").pipe(Flag.withDescription("Agent to use"), Flag.optional),
-        prompt: Flag.String("prompt").pipe(Flag.withDescription("Prompt to use"), Flag.optional),
-        demo: Flag.Boolean("demo").pipe(Flag.withDefault(false), Flag.withHidden),
       },
     }),
     Spec.make("run", {
@@ -610,7 +493,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       },
     }),
     Spec.make("serve", {
-      description: "Start the v2 API and web server",
+      description: "Start the local MR CODE API and web interface",
       params: {
         hostname: Flag.String("hostname").pipe(Flag.optional),
         port: Flag.Int("port").pipe(Flag.optional),
