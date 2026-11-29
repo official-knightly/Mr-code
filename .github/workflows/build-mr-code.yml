@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: mr-code-app-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android-apk:
     name: Android APK
