@@ -1,26 +1,28 @@
-# Mr Code client
+# Mr Code CLI
 
-This workspace contains the Mr Code terminal client and desktop GUI. Both are configured by the repository's `opencode.json` to use the local model endpoint; built-in cloud model providers are disabled.
+This workspace contains the Mr Code terminal client. Desktop releases are standalone command-line executables; the Android app remains a separate mobile release.
 
-For model setup, PowerShell commands, offline mode, and local-client usage, see the [project README](../README.md).
+The CLI uses the repository's `opencode.json` configuration to connect to the local model service. Cloud model providers are disabled in this project configuration.
 
-Install the client dependencies from this directory after cloning the repository:
+## Build and run locally
+
+Install dependencies from this directory:
 
 ```powershell
 bun install
 ```
 
-Then start the local model and terminal client:
+Start the local model service and launch the terminal client:
 
 ```powershell
 bun run mr-code:pull
 bun run mr-code
 ```
 
-To open the desktop GUI:
+Build a standalone terminal executable for the current desktop platform:
 
 ```powershell
-bun run dev:desktop
+bun run mr-code:build:cli
 ```
 
-The GUI and terminal client require the local model service to be running before sending prompts. The first model download requires network access; offline mode works after the checkpoint has been cached.
+The standalone CLI build skips the browser GUI bundle. Android remains built separately from `mobile-android`.
