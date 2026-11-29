@@ -4,7 +4,7 @@ This workspace contains the Mr Code terminal client and desktop GUI. Both are co
 
 For model setup, PowerShell commands, offline mode, and local-client usage, see the [project README](../README.md).
 
-Install the client dependencies from this directory:
+Install the client dependencies from this directory after cloning the repository:
 
 ```powershell
 bun install

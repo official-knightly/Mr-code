@@ -3,6 +3,55 @@
 
 Mr Code runs its model locally in Docker. The terminal and desktop app use the local OpenAI-compatible endpoint configured in [`opencode.json`](opencode.json). Built-in cloud model providers and model-catalog refresh are disabled; no hosted inference API is used. A Hugging Face token may be needed only to download a gated checkpoint.
 
+## Install and run from GitHub
+
+Mr Code is currently installed from this repository; it is not published as an npm, Homebrew, or Linux package. Install Bun 1.4.4 and Docker Desktop (or Docker Engine with Compose on Linux) first.
+
+Install Bun using one of these commands:
+
+```powershell
+# Windows PowerShell
+powershell -c "irm bun.sh/install.ps1 | iex"
+```
+
+```sh
+# npm
+npm install -g bun
+
+# macOS with Homebrew
+brew install oven-sh/bun/bun
+
+# macOS or Linux
+curl -fsSL https://bun.com/install | bash
+```
+
+Then clone the repository and install the client:
+
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/official-knightly/Mr-code.git
+Set-Location .\Mr-code
+# If required: $env:HF_TOKEN = "your-hugging-face-token"
+Set-Location .\cli
+bun install
+bun run mr-code:pull
+bun run mr-code
+```
+
+### macOS and Linux
+
+```bash
+git clone https://github.com/official-knightly/Mr-code.git
+cd Mr-code/cli
+# If required: export HF_TOKEN="your-hugging-face-token"
+bun install
+bun run mr-code:pull
+bun run mr-code
+```
+
+`mr-code:pull` builds and starts the local model service; its first run downloads the checkpoint. Once it is running, `mr-code` starts the terminal client. Run `bun run dev:desktop` from `cli` to open the desktop GUI instead. Never commit or share your Hugging Face token.
+
 ## Run the local model
 
 Install Docker Desktop, then from this repository directory run:
