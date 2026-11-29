@@ -343,6 +343,8 @@ export class Service extends Context.Service<Service, Interface>()("@opencode/Pr
 
 function isAegisProvider(provider: Info | undefined): provider is Info {
   if (!provider || provider.id !== ID.make("mr-code")) return false
+  // Only the built-in OpenAI-compatible transport may connect to the local Aegis endpoint.
+  if (provider.package !== "@ai-sdk/openai-compatible") return false
   const baseURL = provider.settings?.baseURL
   if (typeof baseURL !== "string") return false
   try {
