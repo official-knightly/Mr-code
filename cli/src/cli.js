@@ -89,7 +89,8 @@ async function interactive() {
       }
       try {
         console.log("");
-        await runAgent({ mode, prompt: line, root: process.cwd(), confirm: makeConfirm(rl) });
+        const answer = await runAgent({ mode, prompt: line, root: process.cwd(), confirm: makeConfirm(rl) });
+        console.log(answer);
         console.log("");
       } catch (error) {
         console.error(`\nMr Code error: ${error.message || String(error)}\n`);
