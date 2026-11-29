@@ -54,15 +54,6 @@ const Handlers = Runtime.handlers(Commands, {
   uninstall: () => import("./commands/handlers/uninstall"),
   acp: () => import("./commands/handlers/acp"),
   api: () => import("./commands/handlers/api"),
-  auth: {
-    list: () => import("./commands/handlers/auth/list"),
-    login: () => import("./commands/handlers/auth/login"),
-    logout: () => import("./commands/handlers/auth/logout"),
-    export: () => import("./commands/handlers/auth/export"),
-    import: () => import("./commands/handlers/auth/import"),
-    switch: () => import("./commands/handlers/auth/switch"),
-  },
-  login: () => import("./commands/handlers/auth/login"),
   debug: {
     agents: () => import("./commands/handlers/debug/agents"),
     config: () => import("./commands/handlers/debug/config"),
@@ -84,7 +75,6 @@ const Handlers = Runtime.handlers(Commands, {
   },
   models: () => import("./commands/handlers/models"),
   stats: () => import("./commands/handlers/stats"),
-  mini: () => import("./commands/handlers/mini"),
   run: () => import("./commands/handlers/run"),
   machine: {
     add: () => import("./commands/handlers/machine/add"),
