@@ -1,7 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512"><svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="512" height="512" fill="#131010"></rect>
-<path d="M320 224V352H192V224H320Z" fill="#5A5858"></path>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M384 416H128V96H384V416ZM320 160H192V352H320V160Z" fill="white"></path>
-</svg><style>@media (prefers-color-scheme: light) { :root { filter: none; } }
-@media (prefers-color-scheme: dark) { :root { filter: none; } }
-</style></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mr Code">
+  <defs>
+    <linearGradient id="mr-code-blue" x1="64" y1="72" x2="420" y2="438" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#24C4E8"/>
+      <stop offset=".48" stop-color="#287CEB"/>
+      <stop offset="1" stop-color="#6B35D8"/>
+    </linearGradient>
+    <linearGradient id="mr-code-violet" x1="185" y1="84" x2="365" y2="394" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#31B7F0"/>
+      <stop offset=".55" stop-color="#4C5DEB"/>
+      <stop offset="1" stop-color="#6728C9"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#mr-code-blue)" d="M205 112 128 190 128 321 205 399 205 337 171 303 171 208 205 174Z"/>
+  <path fill="url(#mr-code-blue)" d="M307 112 384 112 384 399 326 399 326 170 307 170Z"/>
+  <path fill="url(#mr-code-violet)" d="M224 177 256 209 291 174 326 209 256 279 189 212Z"/>
+  <path fill="url(#mr-code-violet)" d="M224 284 256 316 326 246 326 315 256 385 224 353Z"/>
+  <path fill="url(#mr-code-blue)" d="M256 25 228 116 262 116 244 191 309 99 273 99 273 25Z"/>
+</svg>
