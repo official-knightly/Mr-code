@@ -248,7 +248,7 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
         name: `@opencode/${name}`,
         version: Script.version,
         license: "MIT",
-        repository: { type: "git", url: "git+https://github.com/anomalyco/opencode.git" },
+        repository: { type: "git", url: "https://github.com/official-knightly/Mr-code.git" },
         os: [item.os],
         cpu: [item.arch],
       },
