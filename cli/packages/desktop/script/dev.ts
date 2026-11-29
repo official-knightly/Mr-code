@@ -17,11 +17,8 @@ import { constants, homedir, hostname, setPriority, tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { prepareDevElectron } from "./dev-electron"
-import { downloadCliToResources, windowsify } from "./utils"
 
-type ServerSource = { type: "build" } | { type: "download"; version: string }
-
-type DevOptions = { server: ServerSource; electron: string[] }
+type DevOptions = { electron: string[] }
 
 async function main() {
   process.env.OPENCODE_CHANNEL = "local"
@@ -29,11 +26,11 @@ async function main() {
   process.env.OPENCODE_DISABLE_CHANNEL_DB = "0"
   const options = selectOptions()
 
-  if (options.server.type === "build") process.env.OPENCODE_DESKTOP_SERVER_CHANNEL = "local"
+  process.env.OPENCODE_DESKTOP_SERVER_CHANNEL = "local"
   process.env.OPENCODE_DESKTOP_ISOLATED_SERVER ??= "1"
   cloneLockedDevProfile()
   await prepareDesktop()
-  await prepareDevServer(options.server)
+  await prepareDevServer()
   await startDesktop(options.electron)
 }
 
@@ -48,38 +45,18 @@ async function prepareDesktop() {
 
 function selectOptions(): DevOptions {
   const args = process.argv.slice(2)
-  const build = args.indexOf("--build-server")
-  const download = args.indexOf("--download-server")
-
-  if (build >= 0 && download >= 0) {
-    throw new Error("--build-server and --download-server cannot be used together")
-  }
-
-  if (download >= 0 && !args[download + 1]) throw new Error("--download-server requires a version")
-  const consumed = new Set([build, download, download >= 0 ? download + 1 : -1])
-
-  return {
-    server: download >= 0 ? { type: "download", version: args[download + 1] } : { type: "build" },
-    electron: args.filter((_, index) => !consumed.has(index)),
-  }
+  if (args.includes("--download-server"))
+    throw new Error("Remote OpenCode CLI downloads are disabled. MR CODE runs the CLI source in this repository.")
+  return { electron: args.filter((arg) => arg !== "--build-server") }
 }
 
-async function prepareDevServer(source: ServerSource) {
-  if (process.env.OPENCODE_DESKTOP_REUSE_SERVER !== "1") return prepareServer(source)
-
-  if (source.type === "download") {
-    return downloadCliToResources(source.version, windowsify("resources/opencode-cli-dev"))
+async function prepareDevServer() {
+  if (process.env.OPENCODE_DESKTOP_REUSE_SERVER === "1") {
+    process.env.OPENCODE_DESKTOP_CLI_DEV = join(import.meta.dirname, "../../cli")
+    return
   }
-
-  process.env.OPENCODE_DESKTOP_CLI_DEV = join(import.meta.dirname, "../../cli")
-}
-
-async function prepareServer(source: ServerSource) {
-  if (source.type === "download")
-    return downloadCliToResources(source.version, windowsify("resources/opencode-cli-dev"))
   buildWebUi()
   process.env.OPENCODE_DESKTOP_CLI_DEV = join(import.meta.dirname, "../../cli")
-
   if (process.platform !== "win32") return
   process.env.OPENCODE_DESKTOP_WSL_CLI_BUILD = join(import.meta.dirname, "../../cli/script/build.ts")
   process.env.OPENCODE_DESKTOP_WSL_CLI_OUTPUT = join(import.meta.dirname, "../resources/opencode-cli-wsl")
