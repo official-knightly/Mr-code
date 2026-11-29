@@ -1,8 +1,8 @@
 import { type ComponentProps } from "solid-js"
 
-const GradientMark = (props: { class?: string; viewBox?: string }) => (
+const GradientMark = (props: { class?: string; viewBox?: string; ref?: ComponentProps<"svg">["ref"] }) => (
   <svg
-    data-component="mr-code-logo"
+    ref={props.ref}\n    data-component="mr-code-logo"
     classList={{ [props.class ?? ""]: !!props.class }}
     viewBox={props.viewBox ?? "0 0 512 512"}
     fill="none"
