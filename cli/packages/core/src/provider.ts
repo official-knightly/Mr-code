@@ -471,6 +471,8 @@ const layer = Layer.effect(
         if (revision !== integrations.revision() || records !== state.get()) continue
         const byID = new Map(connections.map((integration) => [integration.id, integration]))
         const available = Array.from(records.values()).filter((record) => {
+          // MR CODE is local-only: expose only the Aegis provider to model discovery and execution.
+          if (record.provider.id !== ID.make("mr-code")) return false
           if (record.provider.activation === "disabled") return false
           const integration = byID.get(record.provider.integrationID ?? Integration.ID.make(record.provider.id))
           // Never combine the previous account's discovered endpoints/models with a new connection.
@@ -516,9 +518,15 @@ const layer = Layer.effect(
     return Service.of({
       transform: state.transform,
       reload: state.reload,
-      get: Effect.fn("Provider.get")((id) => Effect.sync(() => freeze(state.get().get(id)?.provider, true))),
+      get: Effect.fn("Provider.get")((id) =>
+        Effect.sync(() => (id === ID.make("mr-code") ? freeze(state.get().get(id)?.provider, true) : undefined)),
+      ),
       all: Effect.fn("Provider.all")(() =>
-        Effect.sync(() => Array.from(state.get().values(), (record) => freeze(record.provider, true))),
+        Effect.sync(() =>
+          Array.from(state.get().values())
+            .filter((record) => record.provider.id === ID.make("mr-code"))
+            .map((record) => freeze(record.provider, true)),
+        ),
       ),
       available: Effect.fn("Provider.available")(() => snapshot().pipe(Effect.map((value) => value.providers))),
       snapshot,
