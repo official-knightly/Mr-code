@@ -25,6 +25,7 @@ export function useIntegrations(directory: Accessor<string | undefined>) {
 
   return {
     ready: () => data.location.integration.list(location()) !== undefined,
-    list: () => data.location.integration.list(location()) ?? [],
+    // Cloud integrations are hidden in the MR CODE local-only build.
+    list: () => [],
   }
 }
