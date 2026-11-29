@@ -1,11 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/cli",
+  "name": "@official-knightly/mr-code-cli",
   "version": "2.4.1",
   "type": "module",
   "license": "MIT",
   "bin": {
-    "mr-code": "./bin/opencode.cjs"
+    "mr-code": "./bin/mr-code.cjs"
   },
   "files": [
     "bin"
@@ -18,7 +18,7 @@
     "build": "bun run script/build.ts",
     "build:node": "bun run script/build-node.ts",
     "pack": "bun run script/pack.ts",
-    "pack:docker": "chmod +x dist/cli-linux-*-musl/bin/opencode && mkdir -p ../../dist/docker && docker buildx build --platform linux/amd64,linux/arm64 --output type=oci,dest=../../dist/docker/opencode-image.tar .",
+    "pack:docker": "chmod +x dist/cli-linux-*-musl/bin/mr-code && mkdir -p ../../dist/docker && docker buildx build --platform linux/amd64,linux/arm64 --output type=oci,dest=../../dist/docker/mr-code-image.tar .",
     "dev": "bun run src/index.ts",
     "test": "bun test --timeout 30000 --only-failures",
     "typecheck": "bun check --no-script -b",
@@ -83,7 +83,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
-    "directory": "packages/cli"
+    "url": "git+https://github.com/official-knightly/Mr-code.git",
+    "directory": "cli/packages/cli"
   }
 }
