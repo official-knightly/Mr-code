@@ -1,28 +1,64 @@
-<p align="center">
-  <img src="assets/image_290e2ad0.jpg" width="220" alt="Mr Aegis logo">
-</p>
+<h1 align="center">Mr Code</h1>
+<p align="center"><strong>A local-first coding assistant with a terminal, desktop app, and self-hosted model runtime.</strong></p>
 
-<h1 align="center">MR AEGIS</h1>
-<p align="center"><strong>An open-source AI research, language-model development, and training project.</strong></p>
+Mr Code runs its model locally in Docker. The terminal and desktop app use the local OpenAI-compatible endpoint configured in [`opencode.json`](opencode.json). Built-in cloud model providers and model-catalog refresh are disabled; no hosted model API key is required.
 
-# Mr Aegis
+## Run the local model
 
-Mr Aegis is an AI project focused on building and improving a capable language assistant for conversation, coding, problem-solving, reasoning, and tool-assisted tasks.
+Install Docker Desktop, then from this repository directory run:
 
-The repository provides a development foundation for working with language models: model inference, fine-tuning, dataset preparation, evaluation, tokenizer utilities, and API-compatible interfaces. The goal is to develop Mr Aegis into a reliable assistant that can understand instructions, explain ideas clearly, help write and debug code, and use tools when appropriate.
+```powershell
+docker compose up --build -d
+docker compose logs -f mr-code-model
+```
 
-## What Mr Aegis is designed to do
+The first start downloads the model checkpoint and may take a while. By default the runtime uses `Aegis/Aegis-7B-Chat` in CPU mode. This checkpoint may require Hugging Face access. Set `HF_TOKEN` in your PowerShell session if the model is private; never commit your token. To use a different compatible Hugging Face model, set `MR_CODE_CHECKPOINT_PATH` before starting Compose:
 
-- **Conversation and instruction following** — understand questions and respond with useful, structured answers.
-- **Coding assistance** — explain programming concepts, generate code, and help debug errors.
-- **Reasoning and problem solving** — work through multi-step tasks and explain conclusions.
-- **Model training and fine-tuning** — support experiments using curated datasets and compatible model checkpoints.
-- **Evaluation** — measure model behavior and track improvements with repeatable tests.
-- **Tool and API integration** — provide interfaces that applications can use to communicate with the model.
+```powershell
+$env:HF_TOKEN="your-hugging-face-token"
+$env:MR_CODE_CHECKPOINT_PATH="organization/model-name"
+docker compose up --build -d
+```
 
-## Development
+The model endpoint is available only on this computer at `http://127.0.0.1:8000/v1`. The checked-in `opencode.json` selects it as the default provider/model for this project. Open this repository as the workspace in the terminal or desktop client. To stop the model container:
 
-Mr Aegis is under active development. Its capabilities depend on the model checkpoint, training data, runtime configuration, and evaluation results used in a given build. A training script or dataset alone does not mean that a model has already completed training.
+```powershell
+docker compose down
+```
+
+After the checkpoint is cached in the Docker volume, run with Hugging Face/Transformers offline mode:
+
+```powershell
+$env:MR_CODE_OFFLINE="1"
+docker compose up -d --force-recreate
+```
+
+The first model download requires internet. Subsequent inference uses the cached model and the loopback-only endpoint. If you did not change the default checkpoint, you can omit the `MR_CODE_CHECKPOINT_PATH` assignment.
+
+## Run the terminal and desktop clients
+
+Install Bun 1.4.4, then install the client dependencies once:
+
+```powershell
+Set-Location cli
+bun install
+Set-Location ..
+```
+
+From the repository root, start the terminal client or desktop app:
+
+```powershell
+bun cli/packages/cli/src/index.ts mini --directory .
+bun --cwd cli/packages/desktop dev
+```
+
+The terminal command starts in this repository so it reads the checked-in local provider configuration. In the desktop app, open this repository as the project. Client dependencies must be installed before running offline.
+
+The model is loaded from the configured checkpoint at runtime; training data or scripts do not mean the model has already been trained.
+
+## Model development
+
+Training, evaluation, tokenizer utilities, and example workflows are retained for developing compatible local checkpoints.
 
 ### Prepare training data
 
@@ -72,4 +108,4 @@ The training workflow requires a compatible local checkpoint and suitable comput
 
 ## License
 
-Original Mr Aegis contributions are covered by the Apache License 2.0 notice in [LICENSE.AEGIS](LICENSE.AEGIS). This repository also contains third-party components; their applicable copyright, attribution, and license terms remain in force. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Original model-project contributions are covered by the Apache License 2.0 notice in [LICENSE.AEGIS](LICENSE.AEGIS). This repository also contains third-party components; their applicable copyright, attribution, and license terms remain in force. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

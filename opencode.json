@@ -1,0 +1,22 @@
+{
+  "model": "mr-code/gpt-3.5-turbo",
+  "provider": {
+    "mr-code": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Mr Code (local)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8000/v1",
+        "apiKey": "mr-code-local"
+      },
+      "models": {
+        "gpt-3.5-turbo": {
+          "name": "Local model",
+          "limit": {
+            "context": 8192,
+            "output": 2048
+          }
+        }
+      }
+    }
+  }
+}

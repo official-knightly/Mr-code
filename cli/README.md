@@ -1,68 +1,114 @@
-# Mr Code CLI
+<p align="center">
+  <a href="https://opencode.ai">
+    <picture>
+      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
+      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
+      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
+    </picture>
+  </a>
+</p>
+<p align="center">The open source AI coding agent.</p>
+<p align="center">
+  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
+  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
+  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+</p>
 
-A local terminal agent and browser chat app that connects directly to the Mr Aegis API already included in this repository.
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.zh.md">简体中文</a> |
+  <a href="README.zht.md">繁體中文</a> |
+  <a href="README.ko.md">한국어</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.it.md">Italiano</a> |
+  <a href="README.da.md">Dansk</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.pl.md">Polski</a> |
+  <a href="README.ru.md">Русский</a> |
+  <a href="README.bs.md">Bosanski</a> |
+  <a href="README.ar.md">العربية</a> |
+  <a href="README.no.md">Norsk</a> |
+  <a href="README.br.md">Português (Brasil)</a> |
+  <a href="README.th.md">ไทย</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.uk.md">Українська</a> |
+  <a href="README.bn.md">বাংলা</a> |
+  <a href="README.gr.md">Ελληνικά</a> |
+  <a href="README.vi.md">Tiếng Việt</a>
+</p>
 
-## Requirements
+[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
 
-- Node.js 20 or newer
-- Mr Aegis running locally and serving `/v1/chat/completions` (default: `http://127.0.0.1:8000`)
+---
 
-This package does not install or call OpenAI, Anthropic, Gemini, Ollama, or another hosted model provider. The model request goes to your local Mr Aegis server.
+### Installation
 
-## Run from this repository
+```bash
+# YOLO
+curl -fsSL https://opencode.ai/v2/install | bash
 
-```powershell
-cd cli
-npm install
-node .\src\cli.js doctor
-node .\src\cli.js
+# Package managers
+npm i -g @opencode/cli@latest      # or bun/pnpm/yarn
+brew install anomalyco/tap/opencode-v2 # macOS and Linux (recommended, always up to date)
+brew install opencode              # macOS and Linux (official brew formula, updated less)
+sudo pacman -S opencode            # Arch Linux (Stable)
+paru -S opencode-beta              # Arch Linux (Latest from AUR)
+mise use -g opencode               # Any OS
+nix run github:anomalyco/opencode  # Nix
 ```
 
-## Install the command globally
+> [!TIP]
+> Remove versions older than 0.1.x before installing.
 
-From this folder:
+### Desktop App (BETA)
 
-```powershell
-npm install -g .
-mr-code doctor
-mr-code
+OpenCode is also available as a desktop application. Download it from [opencode.ai/download](https://opencode.ai/download).
+
+| Platform              | Download                           |
+| --------------------- | ---------------------------------- |
+| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
+| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
+| Windows               | `opencode-desktop-win-x64.exe`     |
+| Linux                 | `.deb`, `.rpm`, or `.AppImage`     |
+
+```bash
+# macOS (Homebrew)
+brew install --cask opencode-desktop
 ```
 
-## Commands
+#### Installation Directory
 
-```text
-mr-code                    Start interactive chat
-mr-code ask "..."          Ask the local brain (no project tools)
-mr-code plan "..."         Plan a task without editing files
-mr-code build "..."        Agent mode: inspect, edit and run approved commands
-mr-code debug "..."        Debug mode: inspect and run approved diagnostic commands
-mr-code app                Start the local browser app
-mr-code dev                Start the local browser app
-mr-code doctor             Check the local Aegis API
-mr-code --help             Show command help
-```
+The install script installs OpenCode to `$HOME/.opencode/bin`.
 
-## Configuration
+### Agents
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `AEGIS_BASE_URL` | `http://127.0.0.1:8000` | Local Aegis API base URL |
-| `AEGIS_MODEL` | `gpt-3.5-turbo` | Model identifier expected by the current API |
-| `AEGIS_API_AUTH` | unset | Optional `username:password` for the API's Basic Auth middleware |
-| `MR_CODE_PORT` | `4173` | Browser app port |
-| `MR_CODE_HOST` | `127.0.0.1` | Browser app bind address |
+OpenCode includes two built-in agents you can switch between with the `Tab` key.
 
-The Aegis server's current API implementation returns its model card as `gpt-3.5-turbo`; this is an API compatibility label, not a request to an external GPT service.
+- **build** - Default, full-access agent for development work
+- **plan** - Read-only agent for analysis and code exploration
+  - Denies file edits by default
+  - Asks permission before running bash commands
+  - Ideal for exploring unfamiliar codebases or planning changes
 
-## Safety
+Also included is a **general** subagent for complex searches and multistep tasks.
+This is used internally and can be invoked using `@general` in messages.
 
-- Build/debug tools are restricted to the current working directory.
-- File writes and shell commands require a separate confirmation in the terminal.
-- The CLI does not run a command or modify a file just because the model requested it.
-- Keep the browser app bound to localhost. Do not expose it to a public network.
+Learn more about [agents](https://opencode.ai/docs/agents).
 
-## About the OpenCode reference
+### Documentation
 
-The upstream OpenCode CLI and app are large Bun workspaces with internal packages, server/client protocols, UI packages and provider-oriented integrations. Copying only `packages/cli` and `packages/app` would not produce a runnable standalone app. This folder is therefore a self-contained local adaptation of the CLI/app workflow, not a verbatim or complete vendor of those upstream packages. Provider integrations are deliberately not included.
+For more info on how to configure OpenCode, [**head over to our docs**](https://opencode.ai/docs).
 
-OpenCode's upstream MIT license is included in `LICENSES/OPENCODE-MIT.txt` as a reference. No upstream OpenCode source files are vendored in this implementation.
+### Contributing
+
+If you're interested in contributing to OpenCode, please read our [contributing docs](./CONTRIBUTING.md) before submitting a pull request.
+
+### Building on OpenCode
+
+If you are working on a project that's related to OpenCode and is using "opencode" as part of its name, for example "opencode-dashboard" or "opencode-mobile", please add a note to your README to clarify that it is not built by the OpenCode team and is not affiliated with us in any way.
+
+---
+
+**Join our community** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)

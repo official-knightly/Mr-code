@@ -4,6 +4,9 @@ build
 .coverage_*
 *.egg-info
 *~
+.env
+.env.*
+!.env.example
 .vscode/
 .idea/
 .DS_Store

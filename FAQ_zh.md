@@ -79,6 +79,34 @@ Aegis当前支持流式推理。见位于`modeling_aegis.py`的`chat_stream`函�
 
 ## Docker
 
-#### 下载官方Docker镜像速度很慢
+#### 下载并离线运行 Mr Code 本地模型
+
+首次运行需要网络来构建容器并下载模型，权重会保存在 Docker volume 中。PowerShell 命令：
+
+```powershell
+$env:HF_TOKEN="your-hugging-face-token" # 如果模型仓库需要权限
+docker compose up --build -d
+docker compose logs -f mr-code-model
+```
+
+模型启动完成后，可启用离线模式重新创建容器：
+
+```powershell
+$env:MR_CODE_OFFLINE="1"
+docker compose up -d --force-recreate
+```
+
+终端客户端依赖安装一次后，可在仓库根目录运行：
+
+```powershell
+Set-Location cli
+bun install
+Set-Location ..
+bun cli/packages/cli/src/index.ts mini --directory .
+```
+
+本地模型服务仅监听 `127.0.0.1:8000`，终端和桌面客户端通过项目根目录的 `opencode.json` 连接。不要将 Hugging Face token 写入仓库或提交到 Git。
+
+#### 下载官方 Docker 镜像速度很慢
 
 在下载官方镜像时，您可能由于某些网络原因导致下载速度变慢。可以参考[阿里云容器镜像服务](https://help.aliyun.com/zh/acr/user-guide/accelerate-the-pulls-of-docker-official-images)加速官方镜像的下载。
