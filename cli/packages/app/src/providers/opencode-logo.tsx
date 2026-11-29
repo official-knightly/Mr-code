@@ -1,17 +1,15 @@
 export function OpenCodeLogo(props: { class?: string }) {
   return (
     <svg
-      data-component="opencode-logo"
+      data-component="mr-code-logo"
       aria-hidden="true"
       class={props.class}
       viewBox="0 0 16 16"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <g transform="translate(1.2 1.2) scale(0.85)">
-        <path opacity="0.2" d="M11.1999 12.8H4.79993V6.40002H11.1999V12.8Z" fill="currentColor" />
-        <path d="M11.2 3.2H4.79998V12.8H11.2V3.2ZM14.4 16H1.59998V0H14.4V16Z" fill="currentColor" />
-      </g>
+      <rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="currentColor" opacity="0.12" />
+      <path d="M3 12V4h2.1l2.9 4.2L10.9 4H13v8h-2V7.1L8 11.4 5 7.1V12H3Z" fill="currentColor" />
     </svg>
   )
 }
