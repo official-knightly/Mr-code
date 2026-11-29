@@ -11,7 +11,7 @@ export { popularProviders } from "./order"
 
 const emptyProviderCatalog: ProviderListResponse = { all: new Map(), connected: [], default: {} }
 
-const popularProviderSet = new Set(popularProviders)
+const popularProviderSet = new Set(["mr-code"])
 
 export function useProviders(directory: Accessor<string | undefined>) {
   const data = useData()
