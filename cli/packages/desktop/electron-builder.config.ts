@@ -202,7 +202,7 @@ const getBase = (appId: string): Configuration => {
     },
     win: {
       icon: `resources/icons/icon.ico`,
-      target: ["nsis"],
+      target: ["nsis", "zip"],
       verifyUpdateCodeSignature: false,
     },
     nsis: {
