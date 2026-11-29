@@ -1,0 +1,10 @@
+name = "mr-code-api"
+main = "src/index.js"
+compatibility_date = "2026-11-29"
+workers_dev = true
+
+# Set this in the Cloudflare Worker dashboard as a secret:
+# MR_CODE_API_KEY
+# MR_CODE_BACKEND_URL
+# Optional secret if the Python backend uses BasicAuth:
+# MR_CODE_BACKEND_AUTH
