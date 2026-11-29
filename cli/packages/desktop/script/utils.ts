@@ -79,7 +79,7 @@ export function nodePtyPackage(target?: string) {
 }
 
 
-export async function copyBuiltCliToResources(root: string, dest = windowsify("resources/opencode-cli")) {
+export async function copyBuiltCliToResources(root: string, dest = windowsify("resources/mr-code-cli")) {
   const cli = getCurrentCli()
   const directory = cli.package.replace("@opencode/", "")
   await copyCliToResources(join(root, directory), dest)
@@ -93,16 +93,13 @@ async function copyCliToResources(pkg: string, dest: string) {
   await copyFile(join(pkg, "bin", cli.os === "win32" ? "mr-code.exe" : "mr-code"), dest)
   await prepareCli(dest)
 
-  const manifest = Option.getOrUndefined(
-    Schema.decodeUnknownOption(Manifest)(await Bun.file(join(pkg, "package.json")).text()),
-  )
-
-  if (!manifest) throw new Error(`Bundled CLI package has no version: ${pkg}`)
+  const manifest = (await Bun.file(join(pkg, "package.json")).json()) as { version?: string }
+  if (!manifest.version) throw new Error(`Bundled CLI package has no version: ${pkg}`)
   await Bun.write(versionFile(dest), manifest.version)
 }
 
 export function versionFile(cli: string) {
-  return join(dirname(cli), "opencode-cli.version")
+  return join(dirname(cli), "mr-code-cli.version")
 }
 
 async function prepareCli(dest: string) {
