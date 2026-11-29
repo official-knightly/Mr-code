@@ -18,9 +18,13 @@ let built = await exists(path.join(cli, getCurrentCli().package.replace("@openco
 
 if (!built) {
   console.log("Building the MR CODE CLI locally; remote OpenCode downloads are disabled.")
-  const args = ["run", "--cwd", "../cli", "build", "--single"]
+  const args = ["run", "script/build.ts", "--single"]
   if (process.arch === "x64") args.push("--baseline")
-  const processBuild = Bun.spawn(["bun", ...args], { stdio: ["inherit", "inherit", "inherit"], env: process.env })
+  const processBuild = Bun.spawn(["bun", ...args], {
+    cwd: path.resolve(dir, "../cli"),
+    stdio: ["inherit", "inherit", "inherit"],
+    env: process.env,
+  })
   const code = await processBuild.exited
   if (code !== 0) throw new Error("Local MR CODE CLI build failed")
   built = await exists(path.join(cli, getCurrentCli().package.replace("@opencode/", "")))
