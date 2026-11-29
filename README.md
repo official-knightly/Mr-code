@@ -97,7 +97,7 @@ Set-Location ..
 From the repository root, start the terminal client or desktop app:
 
 ```powershell
-bun cli/packages/cli/src/index.ts mini
+bun cli/packages/cli/src/index.ts
 bun --cwd cli/packages/desktop dev
 ```
 
