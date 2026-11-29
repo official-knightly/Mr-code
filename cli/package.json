@@ -30,8 +30,7 @@
     "prepare": "husky",
     "test": "echo 'do not run tests from root' && exit 1",
     "mr-code:terminal": "cd .. && bun cli/packages/cli/src/index.ts",
-    "mr-code:mobile-server": "cd .. && bun cli/packages/cli/src/index.ts serve --hostname 0.0.0.0 --port 4096",
-    "mr-code:build:cli": "bun --cwd packages/cli run build --single --skip-web-ui"
+    "mr-code:mobile-server": "cd .. && bun cli/packages/cli/src/index.ts serve --hostname 0.0.0.0 --port 4096"
   },
   "workspaces": {
     "packages": [
