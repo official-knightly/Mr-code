@@ -5,6 +5,8 @@ on:
     branches: [app]
     paths:
       - "cli/**"
+      - "install.sh"
+      - "install.ps1"
       - ".github/workflows/build-mr-code.yml"
   workflow_dispatch:
 
@@ -35,7 +37,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p release-assets
-          cp cli/mobile-android/app/build/outputs/apk/debug/app-debug.apk release-assets/MR-CODE-Android-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release-assets/MR-CODE-Android-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: mr-code-android
@@ -51,8 +53,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
+            asset: MR-CODE-Linux-x64.tar.gz
           - os: windows-latest
+            asset: MR-CODE-Windows-x64.zip
           - os: macos-latest
+            asset: MR-CODE-macOS-arm64.tar.gz
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -61,38 +66,32 @@ jobs:
       - name: Install workspace dependencies
         working-directory: cli
         run: bun install
-      - name: Build standalone terminal CLI (no desktop GUI)
-        working-directory: cli
-        run: bun --cwd packages/cli run build --single --skip-web-ui
-      - name: Package CLI for Windows
+      - name: Build standalone Mr Code terminal CLI
+        working-directory: cli/packages/cli
+        run: bun run build --single --skip-web-ui
+      - name: Package Windows CLI
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force release-assets | Out-Null
-          $binary = "cli/packages/cli/dist/cli-windows-x64/bin/mr-code.exe"
-          if (!(Test-Path $binary)) { throw "Missing CLI binary: $binary" }
+          $binary = "dist/cli-windows-x64/bin/mr-code.exe"
+          if (!(Test-Path $binary)) { Get-ChildItem dist -Recurse; throw "Missing CLI executable: $binary" }
           Copy-Item $binary "release-assets/mr-code.exe"
           Compress-Archive -Path "release-assets/mr-code.exe" -DestinationPath "release-assets/MR-CODE-Windows-x64.zip" -Force
-      - name: Package CLI for Linux and macOS
+      - name: Package Linux and macOS CLI
         if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p release-assets
           if [ "$RUNNER_OS" = "Linux" ]; then
-            binary="cli/packages/cli/dist/cli-linux-x64/bin/mr-code"
+            binary="dist/cli-linux-x64/bin/mr-code"
             archive="release-assets/MR-CODE-Linux-x64.tar.gz"
           else
-            machine="$(uname -m)"
-            case "$machine" in
-              arm64|aarch64) target="arm64" ;;
-              x86_64|amd64) target="x64" ;;
-              *) echo "Unsupported macOS architecture: $machine"; exit 1 ;;
-            esac
-            binary="cli/packages/cli/dist/cli-darwin-$target/bin/mr-code"
-            archive="release-assets/MR-CODE-macOS-$target.tar.gz"
+            binary="dist/cli-darwin-arm64/bin/mr-code"
+            archive="release-assets/MR-CODE-macOS-arm64.tar.gz"
           fi
-          if [ ! -s "$binary" ]; then echo "Missing CLI binary: $binary"; find cli/packages/cli/dist -maxdepth 5 -type f; exit 1; fi
+          if [ ! -s "$binary" ]; then echo "Missing CLI executable: $binary"; find dist -maxdepth 5 -type f; exit 1; fi
           tar -czf "$archive" -C "$(dirname "$binary")" mr-code
       - uses: actions/upload-artifact@v4
         with:
@@ -113,13 +112,13 @@ jobs:
           pattern: mr-code-*
           path: release-assets
           merge-multiple: true
-      - name: Publish CLI and Android APK
+      - name: Publish Mr Code CLI and Android
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.4.1-cli.${{ github.run_number }}
-          name: MR CODE v2.4.1 — CLI + Android ${{ github.run_number }}
-          prerelease: true
-          make_latest: false
+          name: MR CODE v2.4.1 — Terminal CLI + Android ${{ github.run_number }}
+          prerelease: false
+          make_latest: true
           generate_release_notes: true
           files: release-assets/*
         env:
