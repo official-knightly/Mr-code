@@ -1,0 +1,23 @@
+name: Sync Model to Hugging Face Hub
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          lfs: true
+
+      - name: Push to Hugging Face Hub
+        uses: huggingface/hub-sync@v0.3.0
+        with:
+          github_repo_id: official-knightly/Mr-code
+          huggingface_repo_id: chessontop/Mr-Code
+          hf_token: ${{ secrets.HF_TOKEN }}
+          repo_type: model
